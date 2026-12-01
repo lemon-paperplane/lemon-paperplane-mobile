@@ -268,7 +268,7 @@ class RemoteClient(
             ?: list.first()
     }
 
-    /** GET /api/v1/auth/hello（不带密钥，不计入失败次数）：证书、是否柠檬纸飞机、协议版本 */
+    /** GET /api/v1/auth/hello（不带密钥，不计入失败次数）：证书、是否 LemonPaperplane、协议版本 */
     private suspend fun probe(url: String) {
         val req = Request.Builder().url("$url/api/v1/auth/hello").get().build()
         val raw = try {

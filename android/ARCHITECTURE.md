@@ -1,4 +1,4 @@
-# 柠檬纸飞机 Android 版：架构与分工
+# LemonPaperplane Android 版：架构与分工
 
 Android 客户端只连远程服务器（Mac / Windows 桌面版开了「允许其他设备连接」，或 Linux 无头版），不管理手机本机。
 功能对齐 Mac 版界面（`../../lemon-paperplane-main/lemon-paperplane-main-macos/`），交互按手机习惯改。

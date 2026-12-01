@@ -112,7 +112,7 @@ jobs:
           main_sha="$MAIN_SHA"
           {
             if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-              echo "柠檬纸飞机安卓版 $APK_VERSION"
+              echo "LemonPaperplane 安卓版 $APK_VERSION"
             else
               echo "main 分支最新提交的自动构建：[\`${GITHUB_SHA::7}\`](https://github.com/$GH_REPO/commit/$GITHUB_SHA) $(date -u '+%Y-%m-%d %H:%M') UTC（共用资源取自主仓库 \`$main_sha\`）"
               echo
@@ -130,7 +130,7 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" out/* --clobber
           else
-            gh release create "$GITHUB_REF_NAME" out/* --title "柠檬纸飞机安卓版 $APK_VERSION" --notes-file notes.md --verify-tag --latest
+            gh release create "$GITHUB_REF_NAME" out/* --title "LemonPaperplane 安卓版 $APK_VERSION" --notes-file notes.md --verify-tag --latest
           fi
       - name: 最新构建（main）
         if: github.ref == 'refs/heads/main'

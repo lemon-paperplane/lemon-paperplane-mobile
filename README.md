@@ -1,6 +1,6 @@
-# 柠檬纸飞机 手机版
+# LemonPaperplane 手机版
 
-[柠檬纸飞机](https://github.com/lemon-paperplane/lemon-paperplane-main) 的手机 / 平板客户端：连接开了「允许其他设备连接」的 Mac、Windows 桌面版，或 Linux 无头版服务器，在手机上管理服务器上的工程、运行、日志、终端、文件和版本控制。
+[LemonPaperplane](https://github.com/lemon-paperplane/lemon-paperplane-main) 的手机 / 平板客户端：连接开了「允许其他设备连接」的 Mac、Windows 桌面版，或 Linux 无头版服务器，在手机上管理服务器上的工程、运行、日志、终端、文件和版本控制。
 
 手机版只做远程客户端，不管理手机本机。
 

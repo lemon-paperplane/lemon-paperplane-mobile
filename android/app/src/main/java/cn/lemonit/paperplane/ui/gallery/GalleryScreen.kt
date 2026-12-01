@@ -304,7 +304,7 @@ private fun TypographySection() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(name, style = t.caption, color = PaperTheme.colors.textTertiary, modifier = Modifier.width(84.dp))
                     Text(
-                        if (name.startsWith("mono")) "npm run dev --port 5173" else g("柠檬纸飞机 Paperplane", "Lemon Paperplane"),
+                        if (name.startsWith("mono")) "npm run dev --port 5173" else g("LemonPaperplane", "LemonPaperplane"),
                         style = style,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

@@ -31,16 +31,16 @@ data class ServerHello(
     val passwordLogin: Boolean,
 ) {
     companion object {
-        /** 校验 hello 响应：429 封禁、403 IP 被拒、不是柠檬纸飞机、协议版本不同都抛 ApiException */
+        /** 校验 hello 响应：429 封禁、403 IP 被拒、不是 LemonPaperplane、协议版本不同都抛 ApiException */
         internal fun check(status: Int, body: ByteArray, headers: Headers?): ServerHello {
             when {
                 status == 429 -> throw NetErrors.http(status, body, headers)
                 status == 403 -> throw NetErrors.http(status, body, headers)
-                status != 200 -> throw NetErrors.network(NetErrors.REASON_NOT_PAPERPLANE, "not a Lemon Paperplane server (HTTP $status)")
+                status != 200 -> throw NetErrors.network(NetErrors.REASON_NOT_PAPERPLANE, "not a LemonPaperplane server (HTTP $status)")
             }
             val o = NetErrors.parseObject(body)
             val api = o?.int("apiVersion") ?: 0
-            if (o == null || api == 0) throw NetErrors.network(NetErrors.REASON_NOT_PAPERPLANE, "not a Lemon Paperplane server")
+            if (o == null || api == 0) throw NetErrors.network(NetErrors.REASON_NOT_PAPERPLANE, "not a LemonPaperplane server")
             val h = ServerHello(
                 name = o.string("name").orEmpty(),
                 hostname = o.string("hostname").orEmpty(),
@@ -102,7 +102,7 @@ data class CodeConnection(
  *   用户确认后 [login]（按确认的指纹固定）换访问密钥 → 用 [RemoteClient] 连接。
  *
  * 错误（ApiException.code）：账号或密码不对 = unauthorized（reason=badLogin）；被封禁 = banned；
- * 没开账号密码登录 = password_disabled；连不上 / 不是柠檬纸飞机 = network；证书变了 = fingerprint_mismatch；
+ * 没开账号密码登录 = password_disabled；连不上 / 不是 LemonPaperplane = network；证书变了 = fingerprint_mismatch；
  * 版本不兼容 = incompatible。
  */
 class RemoteAuth(private val options: Options = Options()) {
@@ -166,7 +166,7 @@ class RemoteAuth(private val options: Options = Options()) {
         }
     }
 
-    /** 按固定指纹（或 CA）取 hello：确认证书没变、是柠檬纸飞机、协议版本相同 */
+    /** 按固定指纹（或 CA）取 hello：确认证书没变、是 LemonPaperplane、协议版本相同 */
     suspend fun hello(url: String, fingerprint: String, trusted: Boolean = false): ServerHello {
         val u = ServerAddress.normalize(url) ?: throw ApiException(ApiException.USER_ERROR, "invalid address: $url")
         val client = pinnedClient(fingerprint, trusted)

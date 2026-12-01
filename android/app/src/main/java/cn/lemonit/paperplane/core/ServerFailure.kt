@@ -10,7 +10,7 @@ import kotlinx.serialization.json.jsonPrimitive
 /** 连不上服务器的原因（docs/remote.md 的错误码）。对照 Mac ServerFailure。 */
 data class ServerFailure(val kind: Kind, val message: String = "", val reason: String? = null, val versions: Pair<String, String>? = null) {
     enum class Kind {
-        /** 连不上 / 不是柠檬纸飞机服务器 */
+        /** 连不上 / 不是 LemonPaperplane 服务器 */
         UNREACHABLE,
         /** 证书指纹和保存的不一样 */
         FINGERPRINT,

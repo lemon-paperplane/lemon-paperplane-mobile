@@ -26,7 +26,7 @@ import javax.net.ssl.SSLPeerUnverifiedException
  *
  * | code | 含义 | data |
  * |---|---|---|
- * | `network` | 连不上 / 断了 / 超时 / 不是柠檬纸飞机服务器 | `{"reason": 见 [NetErrors] 的 REASON_*}` |
+ * | `network` | 连不上 / 断了 / 超时 / 不是 LemonPaperplane 服务器 | `{"reason": 见 [NetErrors] 的 REASON_*}` |
  * | `fingerprint_mismatch` | 服务器证书和保存的不一样 | `{"fingerprint": 服务器现在的指纹}` |
  * | `unauthorized` | HTTP 401：访问密钥失效（被吊销、删除）；登录时 = 账号或密码不对（reason=badLogin） | 服务器给的 |
  * | `banned` | HTTP 429：失败次数太多被暂时封禁 | `{"retryAfter": 秒}`（服务器给了 Retry-After 时） |
@@ -45,7 +45,7 @@ object NetErrors {
     const val REASON_TLS = "tls"
     /** 证书不受信任或主机名不符（trusted 模式下） */
     const val REASON_CERT_UNTRUSTED = "certUntrusted"
-    /** 对方不是柠檬纸飞机服务器（hello 不对） */
+    /** 对方不是 LemonPaperplane 服务器（hello 不对） */
     const val REASON_NOT_PAPERPLANE = "notPaperplane"
     /** 服务器的 IP 白名单拒绝了本机（HTTP 403 forbidden） */
     const val REASON_IP_DENIED = "ipDenied"

@@ -22,7 +22,7 @@ object TestCerts {
 
     /** 自签证书（同内核：localhost + 127.0.0.1） */
     val selfSigned: HeldCertificate by lazy {
-        HeldCertificate.Builder().commonName("Lemon Paperplane test")
+        HeldCertificate.Builder().commonName("LemonPaperplane test")
             .addSubjectAlternativeName("localhost").addSubjectAlternativeName("127.0.0.1").build()
     }
 
