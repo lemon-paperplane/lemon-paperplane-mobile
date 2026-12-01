@@ -135,6 +135,8 @@ object AppModel {
             override fun onStop(owner: LifecycleOwner) = onBackground()
         })
         activateCurrent()
+        // 手机版自己的自动升级（启动后与每 6 小时检查一次）
+        AppUpdater.start(context)
     }
 
     // ---------------------------------------------------------------- 调用
@@ -225,6 +227,7 @@ object AppModel {
         trackedTasks.clear()
         pluginIcons.clear()
         nav.resetForServerSwitch()
+        ServerUpdate.reset()
         resetClient()
     }
 
@@ -265,6 +268,7 @@ object AppModel {
                 applySystemInfo(info)
                 phase = ServerPhase.Ready
                 startEvents(c, gen)
+                ServerUpdate.refresh()
                 refreshAll()
             } catch (e: CancellationException) {
                 throw e
@@ -373,6 +377,7 @@ object AppModel {
             is EventPayload.Hello -> {
                 applySystemInfo(p.info)
                 connection = Connection.CONNECTED
+                ServerUpdate.refresh()
                 scope.launch { refreshAll() }
             }
             is EventPayload.Workspaces -> data.applyWorkspaces(p.workspaces)
@@ -414,7 +419,8 @@ object AppModel {
             is EventPayload.VcsChanged -> bus.vcsChanged.tryEmit(p.change)
             is EventPayload.Stats -> applyStats(p.runs)
             is EventPayload.Terminals -> terminals.list = p.terminals
-            is EventPayload.Unknown -> {}
+            // 服务器自己的升级状态（远程服务器一键升级）
+            is EventPayload.Unknown -> if (p.type == "update.changed") ServerUpdate.onEvent(p.data)
         }
     }
 

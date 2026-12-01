@@ -23,6 +23,14 @@ val mainRepo = ((findProperty("paperplane.mainRepo") as String?) ?: localProps.g
     ?: rootProject.projectDir.resolve("../../lemon-paperplane-main").normalize()
 val generatedAssets = layout.buildDirectory.dir("generated/paperplane-assets")
 
+// 本仓库的提交数（版本号用）；不是 git 仓库或没有 git 时为 null
+val gitCommitCount: Int? = runCatching {
+    providers.exec {
+        commandLine("git", "-C", rootProject.projectDir.path, "rev-list", "--count", "HEAD")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim().toIntOrNull()
+}.getOrNull()
+
 val syncPaperplaneAssets by tasks.registering(Sync::class) {
     description = "Copy shared icons / i18n / design tokens and the editor web pages from lemon-paperplane-main"
     val shared = mainRepo.resolve("shared")
@@ -49,9 +57,10 @@ android {
         applicationId = "cn.lemonit.paperplane"
         minSdk = 26
         targetSdk = 36
-        // 云端构建传入：版本号取标签（v0.2.0 → 0.2.0），versionCode 取构建序号（每次递增，手机才能覆盖升级）
-        versionCode = System.getenv("PAPERPLANE_VERSION_CODE")?.toIntOrNull() ?: 1
-        versionName = System.getenv("PAPERPLANE_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.1.0"
+        // 版本号 = 0.1.<本仓库提交数>，versionCode = 1000 + 提交数（每次提交自动加一，App 内自动升级按 versionCode 比较；
+        // 比以前的 100 + 构建序号大，能覆盖安装）。云端经环境变量传入（标签时版本号取标签），本机构建按 git 算，没有 git 时回退
+        versionCode = System.getenv("PAPERPLANE_VERSION_CODE")?.toIntOrNull() ?: gitCommitCount?.let { 1000 + it } ?: 1
+        versionName = System.getenv("PAPERPLANE_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: gitCommitCount?.let { "0.1.$it" } ?: "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

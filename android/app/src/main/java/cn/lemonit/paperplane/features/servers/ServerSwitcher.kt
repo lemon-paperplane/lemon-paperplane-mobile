@@ -29,7 +29,9 @@ import cn.lemonit.paperplane.core.AppModel
 import cn.lemonit.paperplane.core.Connection
 import cn.lemonit.paperplane.core.ServerEntry
 import cn.lemonit.paperplane.core.ServerPhase
+import cn.lemonit.paperplane.core.ServerUpdate
 import cn.lemonit.paperplane.core.SettingsRoute
+import cn.lemonit.paperplane.features.update.ServerUpdateRow
 import cn.lemonit.paperplane.ui.components.PaperBottomSheet
 import cn.lemonit.paperplane.ui.components.PaperGroup
 import cn.lemonit.paperplane.ui.components.PaperGroupDefaults
@@ -109,6 +111,11 @@ fun ServerSwitcherSheet(onDismiss: () -> Unit) {
             }
         }
         Spacer(Modifier.height(PaperTheme.spacing.lg))
+        // 当前服务器有新版本：一键升级
+        if (ServerUpdate.offersUpgrade || ServerUpdate.upgrading != null) {
+            ServerUpdateRow()
+            Spacer(Modifier.height(PaperTheme.spacing.lg))
+        }
         PaperGroup(dividerInset = PaperGroupDefaults.IconRowInset) {
             PaperListRow(tr("server.add").trimEnd('…'), icon = "plus", onClick = {
                 close()

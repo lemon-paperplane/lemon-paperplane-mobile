@@ -38,6 +38,7 @@ Android 客户端只连远程服务器（Mac / Windows 桌面版开了「允许�
 | `features/servers/` | 切换器面板、添加服务器（扫码 / 连接码 / 账号密码 + 证书确认）、管理服务器、「连不上」页 | `Features/Servers/{ServerSwitcher,AddServerDialog}`、`MainView` | 我（集成） |
 | `features/workspace/`、`features/runs/`、`features/launch/`、`features/importflow/` | 工程卡片列表、运行中、启动面板、运行控制台（颜色、搜索、跟随、往上翻读完整日志）、诊断与一键修复、运行地址（转发 / 服务器地址）、导入与扫描（选服务器上的文件夹） | `Features/{Workspace,Launch,Import,Resources}`、`Components/Console.swift`、`Servers/{RunURLLinks,ServerFolderPicker}` | 功能 1 |
 | `features/project/`、`features/forms/`、`features/plugins/`、`features/toolchains/`、`features/settings/` | 工程详情（概览 / 运行 / 配置 / 依赖 / 插件视图）、运行配置编辑（表单渲染）、插件声明式界面渲染、插件网页、工具链、插件与商店、设置（服务器设置 +「允许其他设备连接」管理，生成密钥时显示二维码） | `Features/{Project,Plugins,Toolchains,Settings}`、`Renderers/*`、`Servers/ServerSettings` | 功能 2 |
+| `features/update/`、`core/AppUpdater`、`core/ServerUpdate`、`kit/update/` | 自动升级（主仓库 `docs/update.md` 第 7 节）：手机版自己查手机版仓库「最新构建」的 `update.json`（Ed25519 验签，`kit/update/Ed25519.kt` 是 TweetNaCl 移植），下载 APK、核对 SHA-256、交给系统安装界面；当前服务器有新版本时「升级服务器」（`update.apply`）并等它回来。入口：「更多」页顶部提示、「更多 → App 更新」、服务器切换面板、服务器管理菜单 | 桌面 `internal/update` + 设置里的「更新」 | 我（集成） |
 | `features/vcs/` | 版本控制总览、改动与暂存、提交、分支、拉取推送、贮藏、冲突、历史（提交图）、差异 | `Features/VCS/*` | 功能 3 |
 | `features/files/`、`features/editor/`、`features/terminal/`、`features/browser/` | 文件浏览与操作、编辑器（WebView 加载 /editor/）、终端（WebView xterm + 辅助键栏 Esc/Tab/Ctrl/方向键、中文输入、完整输出回看）、App 内置浏览器（打开端口转发地址） | `Features/{Files,Editor,Terminal}`、`Renderers/WebviewHost` | 功能 4 |
 

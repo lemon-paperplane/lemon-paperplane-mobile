@@ -1,6 +1,9 @@
 # 安卓版自动构建与发布：提交到 main 后构建签名 APK，覆盖更新「最新构建」发行版；推送 v 开头的标签（如 v0.2.0）时另发正式版本。
 # 共用的图标、文案、设计变量和编辑器网页来自主仓库 lemon-paperplane-main（构建时检出它的 main 分支）。
 # 签名密钥在仓库 Secrets（android/scripts/make-signing-key.sh 生成）：ANDROID_KEYSTORE_BASE64、ANDROID_KEYSTORE_PASSWORD、ANDROID_KEY_ALIAS。
+# 版本号 = 0.1.<本仓库提交数>、versionCode = 1000 + 提交数（每次提交自动加一；标签时版本号取标签）。
+# App 内自动升级：发行版里多一个 update.json（APK 的版本、大小、SHA-256）与 update.json.sig（Secrets UPDATE_SIGNING_KEY 的 Ed25519 签名，
+# 和桌面版同一把密钥；公钥编在 App 里，见主仓库 docs/update.md）。
 name: 构建安卓版
 
 on:
@@ -20,6 +23,7 @@ jobs:
     timeout-minutes: 45
     outputs:
       version: ${{ steps.apk.outputs.version }}
+      version_code: ${{ steps.apk.outputs.version_code }}
       main_sha: ${{ steps.apk.outputs.main_sha }}
     concurrency:
       group: android-${{ github.ref }}
@@ -28,6 +32,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: lemon-paperplane-mobile
+          # 版本号要用完整提交数
+          fetch-depth: 0
       - name: 检出主仓库（共用资源与编辑器网页）
         uses: actions/checkout@v4
         with:
@@ -50,9 +56,11 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then echo "PAPERPLANE_VERSION_NAME=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"; fi
-          # versionCode 每次构建递增：手机上才能覆盖升级
-          echo "PAPERPLANE_VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          # 版本号 = 0.1.<提交数>（标签时取标签），versionCode = 1000 + 提交数：每次提交递增，手机上才能覆盖升级（和本机 build.gradle.kts 算法一致）
+          count=$(git -C lemon-paperplane-mobile rev-list --count HEAD)
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then name="${GITHUB_REF_NAME#v}"; else name="0.1.$count"; fi
+          echo "PAPERPLANE_VERSION_NAME=$name" >> "$GITHUB_ENV"
+          echo "PAPERPLANE_VERSION_CODE=$((1000 + count))" >> "$GITHUB_ENV"
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.p12"
             {
@@ -81,6 +89,7 @@ jobs:
           mkdir -p "$GITHUB_WORKSPACE/out"
           cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/out/LemonPaperplane-$ver-android.apk"
           echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "version_code=$PAPERPLANE_VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "main_sha=$(git -C "$GITHUB_WORKSPACE/lemon-paperplane-main" rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
@@ -100,6 +109,7 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_REPO: ${{ github.repository }}
       APK_VERSION: ${{ needs.android.outputs.version }}
+      APK_VERSION_CODE: ${{ needs.android.outputs.version_code }}
       MAIN_SHA: ${{ needs.android.outputs.main_sha }}
     steps:
       - uses: actions/download-artifact@v4
@@ -124,6 +134,29 @@ jobs:
             echo "从旧的调试版升级时签名不同，要先卸载旧版。之后的版本都用同一把密钥签名，可以直接覆盖升级。文件的 SHA-256 在 \`SHA256SUMS\` 里。"
           } > notes.md
           cat notes.md
+      - name: 升级清单（update.json）
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          msg=$(gh api "repos/$GH_REPO/commits/$GITHUB_SHA" --jq '.commit.message' | head -1)
+          python3 - "$APK_VERSION" "$APK_VERSION_CODE" "$GITHUB_SHA" "$msg" <<'PY'
+          import hashlib, json, os, sys, datetime
+          ver, code, sha, msg = sys.argv[1:5]
+          name = f"LemonPaperplane-{ver}-android.apk"
+          p = os.path.join("out", name)
+          m = {"product": "lemon-paperplane-mobile", "version": ver, "versionCode": int(code or 0), "commit": sha,
+               "publishedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "notes": msg,
+               "assets": {"android": {"name": name, "size": os.path.getsize(p), "sha256": hashlib.sha256(open(p, "rb").read()).hexdigest()}}}
+          open("out/update.json", "w").write(json.dumps(m, ensure_ascii=False, indent=2) + "\n")
+          print(json.dumps(m, ensure_ascii=False, indent=2))
+          PY
+          if [ -n "$UPDATE_SIGNING_KEY" ]; then
+            printf '%s\n' "$UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/update-key.pem"
+            openssl pkeyutl -sign -inkey "$RUNNER_TEMP/update-key.pem" -rawin -in out/update.json | base64 -w0 > out/update.json.sig
+            rm -f "$RUNNER_TEMP/update-key.pem"
+          else
+            echo "::warning::没有配置 UPDATE_SIGNING_KEY：不生成签名，App 不会接受这个清单"
+          fi
       - name: 正式版本（标签）
         if: startsWith(github.ref, 'refs/tags/v')
         run: |

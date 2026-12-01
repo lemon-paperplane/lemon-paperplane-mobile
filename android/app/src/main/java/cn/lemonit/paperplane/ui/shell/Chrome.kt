@@ -40,6 +40,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import cn.lemonit.paperplane.core.Actions
 import cn.lemonit.paperplane.core.AppModel
+import cn.lemonit.paperplane.core.AppUpdater
+import cn.lemonit.paperplane.core.ServerUpdate
 import cn.lemonit.paperplane.core.Connection
 import cn.lemonit.paperplane.core.MainTab
 import cn.lemonit.paperplane.core.PluginViewRoute
@@ -50,6 +52,8 @@ import cn.lemonit.paperplane.core.ToolchainsRoute
 import cn.lemonit.paperplane.core.VcsHomeRoute
 import cn.lemonit.paperplane.features.importflow.ImportFlow
 import cn.lemonit.paperplane.features.servers.ServerSwitcherButton
+import cn.lemonit.paperplane.features.update.AppUpdateRoute
+import cn.lemonit.paperplane.features.update.UpdateBanners
 import cn.lemonit.paperplane.features.vcs.VcsCloneFlow
 import cn.lemonit.paperplane.kit.model.ViewLocation
 import cn.lemonit.paperplane.kit.util.IconSource
@@ -256,6 +260,7 @@ internal fun BottomTabBar() {
     val nav = AppModel.nav
     val c = PaperTheme.colors
     val running = AppModel.runs.activeRuns.size
+    val updateDot = (AppUpdater.hasUpdate && AppUpdater.supported) || ServerUpdate.offersUpgrade
     Column(Modifier.fillMaxWidth().background(c.bgChrome)) {
         PaperDivider(subtle = true)
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(56.dp)) {
@@ -292,6 +297,17 @@ internal fun BottomTabBar() {
                                 Text("$running", style = PaperTheme.typography.caption, color = c.textOnAccent)
                             }
                         }
+                        // 「更多」：手机版有新版本、或当前服务器可以一键升级时标一个点
+                        if (item.tab == MainTab.MORE && updateDot) {
+                            Box(
+                                Modifier
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = 4.dp, y = (-2).dp)
+                                    .size(8.dp)
+                                    .clip(CircleShape)
+                                    .background(c.accent),
+                            )
+                        }
                     }
                     Spacer(Modifier.height(2.dp))
                     Text(item.title, style = PaperTheme.typography.caption, color = if (selected) c.accent else c.textSecondary)
@@ -323,6 +339,7 @@ internal fun moreItems(): List<List<MoreItem>> {
         add(
             listOf(
                 MoreItem("server", tr("mobile.more.servers"), SettingsRoute("servers")),
+                MoreItem("download", tr("mobile.update.title"), AppUpdateRoute),
                 MoreItem("settings", tr("sidebar.settings"), SettingsRoute()),
             ),
         )
@@ -334,6 +351,8 @@ internal fun MorePage() {
     val s = PaperTheme.spacing
     val groups = moreItems()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = s.lg)) {
+        // 手机版有新版本 / 当前服务器可以一键升级
+        UpdateBanners(Modifier.padding(start = s.lg, end = s.lg, bottom = s.xl))
         for (g in groups) {
             Box(Modifier.padding(horizontal = s.lg)) {
                 PaperGroup(dividerInset = PaperGroupDefaults.IconRowInset) {

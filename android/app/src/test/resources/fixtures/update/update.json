@@ -1,0 +1,15 @@
+{
+  "product": "lemon-paperplane-mobile",
+  "version": "0.1.42",
+  "versionCode": 1042,
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "publishedAt": "2026-12-01T03:00:00Z",
+  "notes": "自动升级测试夹具",
+  "assets": {
+    "android": {
+      "name": "LemonPaperplane-0.1.42-android.apk",
+      "size": 11,
+      "sha256": "b94d27b9934d3e08a52e52d7da7dabfac484efe37a5380ee9088f7ace2efcde9"
+    }
+  }
+}

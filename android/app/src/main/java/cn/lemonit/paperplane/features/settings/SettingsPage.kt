@@ -171,10 +171,14 @@ fun ServersGroup(servers: List<ServerEntry>, currentId: String?, phase: ServerPh
     }
 }
 
-private fun serverMenu(s: ServerEntry, current: Boolean, phase: ServerPhase): List<MenuEntry> = listOf(
+private fun serverMenu(s: ServerEntry, current: Boolean, phase: ServerPhase): List<MenuEntry> = listOfNotNull(
     MenuEntry.Item(tr("server.action.connect"), "plug", enabled = !(current && phase == ServerPhase.Ready)) {
         if (current) AppModel.reconnectServer() else AppModel.switchServer(s.id)
     },
+    // 当前服务器有新版本：一键升级（docs/update.md）
+    if (current && cn.lemonit.paperplane.core.ServerUpdate.offersUpgrade) {
+        MenuEntry.Item(tr("server.update.upgrade"), "download") { cn.lemonit.paperplane.core.ServerUpdate.upgrade() }
+    } else null,
     MenuEntry.Item(tr("server.action.rename"), "pencil") {
         Dialogs.input(tr("server.rename.title"), label = tr("common.name"), initial = s.name, confirmText = tr("common.save")) { name ->
             AppModel.renameServer(s.id, name)
